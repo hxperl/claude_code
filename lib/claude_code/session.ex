@@ -17,7 +17,7 @@ defmodule ClaudeCode.Session do
 
   defstruct [:api_key, :model, :active_requests, :session_options, :session_id]
 
-  @request_timeout 300_000
+  @request_timeout 3_600_000
 
   # Request tracking structure
   defmodule RequestInfo do
@@ -239,7 +239,10 @@ defmodule ClaudeCode.Session do
     # Find the request associated with this port
     case find_request_by_port(port, state.active_requests) do
       {request_id, request} ->
-        Logger.error("Claude CLI port closed for request #{inspect(request_id)}: #{inspect(reason)}")
+        Logger.error(
+          "Claude CLI port closed for request #{inspect(request_id)}: #{inspect(reason)}"
+        )
+
         new_state = handle_request_error(request_id, request, {:port_closed, reason}, state)
         {:noreply, new_state}
 
@@ -304,7 +307,8 @@ defmodule ClaudeCode.Session do
 
     # Process each complete line for this request
     {updated_request, should_complete, new_session_id} =
-      Enum.reduce(lines, {request, false, state.session_id}, fn line, {req, complete, session_id} ->
+      Enum.reduce(lines, {request, false, state.session_id}, fn line,
+                                                                {req, complete, session_id} ->
         case process_json_line_for_request(line, req) do
           {:ok, updated_req, :result} ->
             # Extract session ID from result message if available
