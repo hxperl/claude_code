@@ -78,12 +78,20 @@ defmodule ClaudeCode.CLI do
     # Start with required flags
     base_args = @required_flags
 
-    # Add resume flag if session_id is provided
+    # Add resume flag - prioritize explicit resume option over session_id
     resume_args =
-      if session_id do
-        ["--resume", session_id]
-      else
-        []
+      case Keyword.get(opts, :resume) do
+        nil when not is_nil(session_id) ->
+          # Use session_id if no explicit resume option
+          ["--resume", session_id]
+
+        resume_id when is_binary(resume_id) ->
+          # Use explicit resume option
+          ["--resume", resume_id]
+
+        _ ->
+          # No resume
+          []
       end
 
     # Convert options to CLI flags using Options module

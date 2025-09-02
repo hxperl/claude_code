@@ -99,6 +99,51 @@ defmodule ClaudeCode.CLITest do
       assert "test prompt" in args
     end
 
+    test "builds command with resume option", %{mock_binary: mock_binary} do
+      {:ok, {executable, args}} =
+        CLI.build_command(
+          "test prompt",
+          "test-api-key",
+          resume: "550e8400-e29b-41d4-a716-446655440000"
+        )
+
+      assert executable == mock_binary
+      assert "--resume" in args
+      assert "550e8400-e29b-41d4-a716-446655440000" in args
+      assert "test prompt" in args
+    end
+
+    test "prioritizes explicit resume option over session_id", %{mock_binary: mock_binary} do
+      {:ok, {executable, args}} =
+        CLI.build_command(
+          "test prompt",
+          "test-api-key",
+          [resume: "explicit-resume-id"],
+          "session-resume-id"
+        )
+
+      assert executable == mock_binary
+      assert "--resume" in args
+      assert "explicit-resume-id" in args
+      refute "session-resume-id" in args
+      assert "test prompt" in args
+    end
+
+    test "uses session_id when no explicit resume option", %{mock_binary: mock_binary} do
+      {:ok, {executable, args}} =
+        CLI.build_command(
+          "test prompt",
+          "test-api-key",
+          [],
+          "session-resume-id"
+        )
+
+      assert executable == mock_binary
+      assert "--resume" in args
+      assert "session-resume-id" in args
+      assert "test prompt" in args
+    end
+
     test "builds command with add_dir option", %{mock_binary: mock_binary} do
       {:ok, {executable, args}} =
         CLI.build_command(

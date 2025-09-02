@@ -76,6 +76,12 @@ defmodule ClaudeCode.Options do
         timeout: 60_000
       )
 
+      # Query with session resume
+      ClaudeCode.query(session, "Continue from where we left off",
+        resume: "550e8400-e29b-41d4-a716-446655440000",
+        max_turns: 3
+      )
+
       # Application configuration
       # config/config.exs
       config :claude_code,
@@ -106,7 +112,10 @@ defmodule ClaudeCode.Options do
     system_prompt: [type: :string, doc: "Override system prompt"],
     append_system_prompt: [type: :string, doc: "Append to system prompt"],
     max_turns: [type: :integer, doc: "Limit agentic turns in non-interactive mode"],
-    allowed_tools: [type: {:list, :string}, doc: ~s{List of allowed tools (e.g. ["View", "Bash(git:*)"])}],
+    allowed_tools: [
+      type: {:list, :string},
+      doc: ~s{List of allowed tools (e.g. ["View", "Bash(git:*)"])}
+    ],
     disallowed_tools: [type: {:list, :string}, doc: "List of denied tools"],
     mcp_config: [type: :string, doc: "Path to MCP servers JSON config file"],
     permission_prompt_tool: [type: :string, doc: "MCP tool for handling permission prompts"],
@@ -133,7 +142,8 @@ defmodule ClaudeCode.Options do
       doc: "Override permission mode for this query"
     ],
     add_dir: [type: {:list, :string}, doc: "Override additional directories for this query"],
-    output_format: [type: :string, doc: "Override output format for this query"]
+    output_format: [type: :string, doc: "Override output format for this query"],
+    resume: [type: :string, doc: "Resume a specific session by session ID"]
   ]
 
   # App config uses same option names directly - no mapping needed
@@ -309,6 +319,7 @@ defmodule ClaudeCode.Options do
   defp convert_option_to_cli_flag(:name, _value), do: nil
   defp convert_option_to_cli_flag(:permission_handler, _value), do: nil
   defp convert_option_to_cli_flag(:timeout, _value), do: nil
+  defp convert_option_to_cli_flag(:resume, _value), do: nil
   defp convert_option_to_cli_flag(_key, nil), do: nil
 
   # TypeScript SDK aligned options

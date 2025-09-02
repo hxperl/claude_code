@@ -50,7 +50,9 @@ defmodule ClaudeCode.OptionsTest do
       schema = Options.session_schema()
       permission_mode_opts = Keyword.get(schema, :permission_mode)
 
-      assert Keyword.get(permission_mode_opts, :type) == {:in, [:default, :accept_edits, :bypass_permissions]}
+      assert Keyword.get(permission_mode_opts, :type) ==
+               {:in, [:default, :accept_edits, :bypass_permissions]}
+
       assert Keyword.get(permission_mode_opts, :default) == :default
     end
 
@@ -74,6 +76,7 @@ defmodule ClaudeCode.OptionsTest do
       assert Keyword.has_key?(schema, :allowed_tools)
       assert Keyword.has_key?(schema, :permission_mode)
       assert Keyword.has_key?(schema, :add_dir)
+      assert Keyword.has_key?(schema, :resume)
     end
 
     test "query options are all optional" do
@@ -82,6 +85,14 @@ defmodule ClaudeCode.OptionsTest do
       for {_key, opts} <- schema do
         refute Keyword.get(opts, :required, false)
       end
+    end
+
+    test "resume option has proper type" do
+      schema = Options.query_schema()
+      resume_opts = Keyword.get(schema, :resume)
+
+      assert Keyword.get(resume_opts, :type) == :string
+      assert Keyword.get(resume_opts, :doc) == "Resume a specific session by session ID"
     end
   end
 
@@ -250,7 +261,13 @@ defmodule ClaudeCode.OptionsTest do
     end
 
     test "ignores internal options (api_key, name, timeout, permission_handler)" do
-      opts = [api_key: "sk-ant-test", name: :session, timeout: 60_000, permission_handler: :custom, model: "opus"]
+      opts = [
+        api_key: "sk-ant-test",
+        name: :session,
+        timeout: 60_000,
+        permission_handler: :custom,
+        model: "opus"
+      ]
 
       args = Options.to_cli_args(opts)
       refute "--api-key" in args
